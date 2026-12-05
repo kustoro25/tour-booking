@@ -13,6 +13,7 @@ import StarRating from '@/components/ui/StarRating';
 import DestinasiGallery from '@/components/tours/DestinasiGallery';
 import GalleryLightbox from '@/components/tours/GalleryLightbox';
 import TestimonialForm from '@/components/reviews/TestimonialForm';
+import { isVideoUrl } from '@/lib/media';
 import { HAYBALI_BRAND, FLEET, waLink } from '@/lib/haybali';
 import { useI18n, useTranslatedMeta } from '@/lib/i18n/client';
 
@@ -331,22 +332,38 @@ export default function HomeClient({ reviews, waNumber }: HomeClientProps) {
                           <button
                             key={url}
                             type="button"
-                            className="cursor-zoom-in"
+                            className="cursor-zoom-in relative"
                             title={t('testimonials.viewPhoto')}
                             onClick={() => {
                               setLightboxPhotos(photos.map((p) => ({ url: p, alt: t('testimonials.photoAlt') })));
                               setLightboxIndex(idx);
                             }}
                           >
-                            {/* eslint-disable-next-line @next/next/no-img-element -- foto review dari upload Cloudinary */}
-                            <img
-                              src={url}
-                              alt={t('testimonials.photoAlt')}
-                              className="w-14 h-14 object-cover rounded-lg border border-ink-600 hover:opacity-80 transition-opacity"
-                              loading="lazy"
-                              draggable={false}
-                              onContextMenu={(e) => e.preventDefault()}
-                            />
+                            {isVideoUrl(url) ? (
+                              <video
+                                src={url}
+                                aria-hidden="true"
+                                muted
+                                playsInline
+                                preload="metadata"
+                                className="w-14 h-14 object-cover rounded-lg border border-ink-600 hover:opacity-80 transition-opacity bg-ink-900"
+                                draggable={false}
+                                onContextMenu={(e) => e.preventDefault()}
+                              />
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element -- foto review dari upload Cloudinary
+                              <img
+                                src={url}
+                                alt={t('testimonials.photoAlt')}
+                                className="w-14 h-14 object-cover rounded-lg border border-ink-600 hover:opacity-80 transition-opacity"
+                                loading="lazy"
+                                draggable={false}
+                                onContextMenu={(e) => e.preventDefault()}
+                              />
+                            )}
+                            {isVideoUrl(url) && (
+                              <span className="absolute bottom-1 left-1 text-[10px] bg-black/70 text-gold-200 rounded px-1 py-0.5 pointer-events-none">▶</span>
+                            )}
                           </button>
                         ))}
                       </div>

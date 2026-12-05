@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { useAdminRole } from '@/lib/useAdminRole';
 import GalleryLightbox from '@/components/tours/GalleryLightbox';
+import { isVideoUrl } from '@/lib/media';
 
 interface Review {
   id: string;
@@ -252,19 +253,26 @@ export default function AdminReviewsPage() {
                     </div>
                     <p className="text-gray-600 text-sm mb-2">{review.reviewText}</p>
 
-                    {/* Foto review — thumbnail saja, dibuka via lightbox (bukan link URL) */}
+                    {/* Media review — thumbnail saja, dibuka via lightbox (bukan link URL) */}
                     {photos.length > 0 && (
                       <div className="flex flex-wrap gap-2 mb-2">
                         {photos.map((url) => (
                           <button
                             key={url}
                             type="button"
-                            className="cursor-zoom-in"
+                            className="cursor-zoom-in relative"
                             onClick={() => openPhotoLightbox(photos, url)}
-                            title="Lihat foto"
+                            title={isVideoUrl(url) ? 'Lihat video' : 'Lihat foto'}
                           >
-                            {/* eslint-disable-next-line @next/next/no-img-element -- foto review dari upload Cloudinary */}
-                            <img src={url} alt="Foto review" className="w-16 h-16 object-cover rounded-lg border border-gray-200 hover:opacity-80 transition-opacity" loading="lazy" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                            {isVideoUrl(url) ? (
+                              <video src={url} aria-hidden="true" muted playsInline preload="metadata" className="w-16 h-16 object-cover rounded-lg border border-gray-200 hover:opacity-80 transition-opacity bg-gray-900" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element -- foto review dari upload Cloudinary
+                              <img src={url} alt="Foto review" className="w-16 h-16 object-cover rounded-lg border border-gray-200 hover:opacity-80 transition-opacity" loading="lazy" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                            )}
+                            {isVideoUrl(url) && (
+                              <span className="absolute bottom-1 left-1 text-[10px] bg-black/70 text-white rounded px-1 py-0.5 pointer-events-none">▶</span>
+                            )}
                           </button>
                         ))}
                       </div>

@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { rateLimit } from '@/lib/rate-limit';
 
-// Testimoni publik (form di beranda & halaman Testimonials) — tanpa foto,
-// status PENDING sampai admin menyetujui. Rate limit lebih ketat daripada
-// link token karena endpoint ini terbuka untuk semua pengunjung.
+// Testimoni publik (form di beranda & halaman Testimonials) — boleh melampirkan
+// foto/video hasil upload Cloudinary via /api/upload, status PENDING sampai
+// admin menyetujui. Rate limit lebih ketat daripada link token karena endpoint
+// ini terbuka untuk semua pengunjung.
 const PUBLIC_REVIEW_LIMIT = { maxRequests: 3, windowMs: 60 * 60 * 1000 };
 const MAX_REVIEW_TEXT_LENGTH = 1000;
+const MAX_REVIEW_PHOTOS = 4;
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,7 +25,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { customerName, rating, reviewText } = body;
+    const { customerName, rating, reviewText, photos } = body;
 
     if (typeof customerName !== 'string' || customerName.trim().length < 2 || customerName.trim().length > 60) {
       return NextResponse.json({ success: false, error: 'Nama wajib diisi (2-60 karakter)' }, { status: 400 });
@@ -41,12 +43,29 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: `Testimoni maksimal ${MAX_REVIEW_TEXT_LENGTH} karakter` }, { status: 400 });
     }
 
+    // Lampiran foto/video (opsional): harus URL Cloudinary milik akun sendiri
+    // — bukan sembarang URL — agar tidak dipakai menyisipkan tautan jahat.
+    let photosJson = '[]';
+    if (photos !== undefined && photos !== null) {
+      if (!Array.isArray(photos) || photos.length > MAX_REVIEW_PHOTOS) {
+        return NextResponse.json({ success: false, error: `Lampiran maksimal ${MAX_REVIEW_PHOTOS} file` }, { status: 400 });
+      }
+      const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+      const valid = photos.every(
+        (p) => typeof p === 'string' && p.startsWith(`https://res.cloudinary.com/${cloudName}/`)
+      );
+      if (!valid) {
+        return NextResponse.json({ success: false, error: 'Lampiran tidak valid' }, { status: 400 });
+      }
+      photosJson = JSON.stringify(photos);
+    }
+
     const review = await prisma.review.create({
       data: {
         customerName: customerName.trim(),
         rating,
         reviewText: reviewText.trim(),
-        photos: '[]',
+        photos: photosJson,
         status: 'PENDING', // Needs admin approval
       },
     });

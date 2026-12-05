@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useI18n } from '@/lib/i18n/client';
+import { isVideoUrl } from '@/lib/media';
 
 interface GalleryLightboxProps {
   images: { url: string; alt: string }[];
@@ -149,16 +150,34 @@ export default function GalleryLightbox({
           </button>
         )}
 
-        {/* The actual image — using plain img for reliable sizing */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={images[currentIndex].url}
-          alt={images[currentIndex].alt}
-          onLoad={() => setLoaded(true)}
-          className={`max-w-full max-h-full object-contain rounded-lg transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
-          draggable={false}
-          onContextMenu={disableContextMenu ? (e) => e.preventDefault() : undefined}
-        />
+        {/* Media saat ini — video dimainkan internal (tanpa tombol download /
+            klik-kanan buka URL), gambar biasa tetap pakai img. */}
+        {isVideoUrl(images[currentIndex].url) ? (
+          <video
+            key={images[currentIndex].url}
+            src={images[currentIndex].url}
+            aria-label={images[currentIndex].alt}
+            controls
+            playsInline
+            onLoadedMetadata={() => setLoaded(true)}
+            onError={() => setLoaded(true)}
+            className={`max-w-full max-h-full object-contain rounded-lg transition-opacity duration-300 bg-black ${loaded ? 'opacity-100' : 'opacity-0'}`}
+            controlsList="nodownload"
+            disablePictureInPicture
+            draggable={false}
+            onContextMenu={disableContextMenu ? (e) => e.preventDefault() : undefined}
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={images[currentIndex].url}
+            alt={images[currentIndex].alt}
+            onLoad={() => setLoaded(true)}
+            className={`max-w-full max-h-full object-contain rounded-lg transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+            draggable={false}
+            onContextMenu={disableContextMenu ? (e) => e.preventDefault() : undefined}
+          />
+        )}
 
         {/* Next button */}
         {images.length > 1 && (
@@ -191,15 +210,28 @@ export default function GalleryLightbox({
                     : 'border-white/15 opacity-50 hover:opacity-80 hover:border-gold-400/50'
                 }`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={img.url}
-                  alt={img.alt}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  draggable={false}
-                  onContextMenu={disableContextMenu ? (e) => e.preventDefault() : undefined}
-                />
+                {isVideoUrl(img.url) ? (
+                  <video
+                    src={img.url}
+                    aria-hidden="true"
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover"
+                    draggable={false}
+                    onContextMenu={disableContextMenu ? (e) => e.preventDefault() : undefined}
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={img.url}
+                    alt={img.alt}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    draggable={false}
+                    onContextMenu={disableContextMenu ? (e) => e.preventDefault() : undefined}
+                  />
+                )}
               </button>
             ))}
           </div>
