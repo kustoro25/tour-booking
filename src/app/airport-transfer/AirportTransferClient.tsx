@@ -154,24 +154,13 @@ export default function AirportTransferClient({ waNumber }: { waNumber: string }
       </section>
 
       {/* ============ Why choose ============ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-ivory mb-4">{t('airportTransfer.whyTitle')}</h2>
-            <blockquote className="border-l-4 border-gold-400 pl-4 text-mist italic bg-ink-850/60 rounded-r-xl py-3 pr-4 mb-5">
-              “{t('airportTransfer.whyQuote')}”
-            </blockquote>
-            <p className="text-mist-dim leading-relaxed">{t('airportTransfer.whyText')}</p>
-          </div>
-          <div className="relative rounded-2xl overflow-hidden border border-ink-700 shadow-elevated aspect-[4/3]">
-            <Image
-              src="/images/haybali/alphard-hev.jpg"
-              alt={t('airportTransfer.whyTitle')}
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-ivory mb-4">{t('airportTransfer.whyTitle')}</h2>
+          <blockquote className="border-l-4 border-gold-400 pl-4 text-mist italic bg-ink-850/60 rounded-r-xl py-3 pr-4 mb-5">
+            “{t('airportTransfer.whyQuote')}”
+          </blockquote>
+          <p className="text-mist-dim leading-relaxed">{t('airportTransfer.whyText')}</p>
         </div>
       </section>
 
