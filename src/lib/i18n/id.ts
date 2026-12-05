@@ -1167,7 +1167,8 @@ const id = {
     thDest: 'Destinasi',
     thOneWay: 'Sekali Jalan',
     thReturn: 'Pulang-Pergi',
-    note: 'Catatan: Tambahan USD 15/mobil berlaku untuk penjemputan setelah pukul 21.00.',
+    note: 'Catatan: Tambahan {surcharge}/mobil berlaku untuk penjemputan setelah pukul 21.00.',
+    currencyNote: 'Harga Rupiah merupakan estimasi konversi kurs {rate}/USD — nominal final mengikuti kurs saat booking.',
     remarksTitle: 'Catatan / Syarat & Ketentuan',
     remarks: [
       'Harga di atas berlaku per mobil (bukan per orang), sudah termasuk: mobil, supir, bensin & biaya parkir.',

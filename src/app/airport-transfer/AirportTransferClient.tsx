@@ -5,21 +5,23 @@ import Image from 'next/image';
 import Button from '@/components/ui/Button';
 import { useI18n, useTranslatedMeta } from '@/lib/i18n/client';
 import { waLink } from '@/lib/haybali';
-import { noirTheme } from '@/lib/utils';
+import { formatCurrency, noirTheme } from '@/lib/utils';
 
-// Tarif referensi tetap dalam USD (per mobil) — sama di semua bahasa.
-const RATES: { destination: string; oneWay: string; return: string }[] = [
-  { destination: 'Nusa Dua', oneWay: 'USD 25', return: 'USD 45' },
-  { destination: 'Jimbaran', oneWay: 'USD 25', return: 'USD 45' },
-  { destination: 'Kuta', oneWay: 'USD 20', return: 'USD 35' },
-  { destination: 'Seminyak', oneWay: 'USD 25', return: 'USD 45' },
-  { destination: 'Sanur', oneWay: 'USD 25', return: 'USD 45' },
-  { destination: 'Canggu', oneWay: 'USD 30', return: 'USD 55' },
-  { destination: 'Tanah Lot', oneWay: 'USD 35', return: 'USD 65' },
-  { destination: 'Ubud', oneWay: 'USD 30', return: 'USD 55' },
-  { destination: 'Denpasar', oneWay: 'USD 25', return: 'USD 40' },
-  { destination: 'Candi Dasa', oneWay: 'USD 45', return: 'USD 80' },
-  { destination: 'Uluwatu', oneWay: 'USD 30', return: 'USD 55' },
+// Tarif referensi tetap dalam USD (per mobil). Saat mode Indonesia, angka ini
+// ditampilkan sebagai Rupiah memakai kurs aktif situs (konsisten dengan format
+// harga di halaman lain); saat mode English, USD asli tetap yang otoritatif.
+const RATES: { destination: string; oneWayUsd: number; returnUsd: number }[] = [
+  { destination: 'Nusa Dua', oneWayUsd: 25, returnUsd: 45 },
+  { destination: 'Jimbaran', oneWayUsd: 25, returnUsd: 45 },
+  { destination: 'Kuta', oneWayUsd: 20, returnUsd: 35 },
+  { destination: 'Seminyak', oneWayUsd: 25, returnUsd: 45 },
+  { destination: 'Sanur', oneWayUsd: 25, returnUsd: 45 },
+  { destination: 'Canggu', oneWayUsd: 30, returnUsd: 55 },
+  { destination: 'Tanah Lot', oneWayUsd: 35, returnUsd: 65 },
+  { destination: 'Ubud', oneWayUsd: 30, returnUsd: 55 },
+  { destination: 'Denpasar', oneWayUsd: 25, returnUsd: 40 },
+  { destination: 'Candi Dasa', oneWayUsd: 45, returnUsd: 80 },
+  { destination: 'Uluwatu', oneWayUsd: 30, returnUsd: 55 },
 ];
 
 const FEATURE_ICONS = ['🗣️', '🚐', '💎', '🗺️', '🌍', '🕐'];
@@ -45,7 +47,7 @@ const EMPTY_FORM = {
 };
 
 export default function AirportTransferClient({ waNumber }: { waNumber: string }) {
-  const { t, list } = useI18n();
+  const { t, list, locale, usdRate } = useI18n();
   useTranslatedMeta(t('meta.airportTransfer'), t('meta.airportTransferDesc'));
 
   const [form, setForm] = useState(EMPTY_FORM);
@@ -62,6 +64,12 @@ export default function AirportTransferClient({ waNumber }: { waNumber: string }
 
   const features = list('airportTransfer.features') as { title: string; desc: string }[];
   const remarks = list('airportTransfer.remarks') as string[];
+
+  // Tampilan tarif mengikuti bahasa aktif: en → USD asli, id → Rupiah dari
+  // kurs aktif situs (dibulatkan ke ribuan terdekat, pola estimate yang sama
+  // dengan formatPrice di komponen i18n).
+  const fmtUsd = (usd: number) =>
+    locale === 'en' ? `$${usd}` : formatCurrency(Math.round((usd * usdRate) / 1000) * 1000);
 
   const setField = (key: keyof typeof EMPTY_FORM) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -181,15 +189,20 @@ export default function AirportTransferClient({ waNumber }: { waNumber: string }
                 {RATES.map((row, i) => (
                   <tr key={row.destination} className={i % 2 === 0 ? 'bg-ink-850' : 'bg-ink-800/50'}>
                     <td className="px-5 py-3 text-ivory font-medium">{row.destination}</td>
-                    <td className="px-5 py-3 text-right text-mist">{row.oneWay}</td>
-                    <td className="px-5 py-3 text-right text-mist">{row.return}</td>
+                    <td className="px-5 py-3 text-right text-mist">{fmtUsd(row.oneWayUsd)}</td>
+                    <td className="px-5 py-3 text-right text-mist">{fmtUsd(row.returnUsd)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div className="px-5 py-4 border-t border-ink-700 bg-gold-400/5">
-            <p className="text-sm text-gold-300">{t('airportTransfer.note')}</p>
+            <p className="text-sm text-gold-300">{t('airportTransfer.note', { surcharge: fmtUsd(15) })}</p>
+            {locale === 'id' && (
+              <p className="text-xs text-mist-dim mt-1">
+                {t('airportTransfer.currencyNote', { rate: formatCurrency(usdRate) })}
+              </p>
+            )}
           </div>
         </div>
 
@@ -257,7 +270,7 @@ export default function AirportTransferClient({ waNumber }: { waNumber: string }
                     <option value="" disabled>{t('airportTransfer.dropOffPlaceholder')}</option>
                     {RATES.map((row) => (
                       <option key={row.destination} value={row.destination}>
-                        {row.destination} — {row.oneWay} / {row.return}
+                        {row.destination} — {fmtUsd(row.oneWayUsd)} / {fmtUsd(row.returnUsd)}
                       </option>
                     ))}
                   </select>

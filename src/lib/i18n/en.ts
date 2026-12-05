@@ -1168,7 +1168,8 @@ const en: Dictionary = {
     thDest: 'Destinations',
     thOneWay: 'One Way',
     thReturn: 'Return',
-    note: 'Note : Surcharge USD 15/car applied for pick up after 09.00 pm.',
+    note: 'Note : Surcharge {surcharge}/car applied for pick up after 09.00 pm.',
+    currencyNote: 'Rupiah figures in Indonesian mode are exchange-rate estimates — the final amount follows the rate at booking time.',
     remarksTitle: 'Remarks / Terms & Conditions',
     remarks: [
       'The fares are shown per-car (not per person), include: car, driver, gasoline & parking fees',
