@@ -25,6 +25,7 @@ const en: Dictionary = {
     carRental: 'Car Rental',
     airportTransfer: 'Airport Transfer',
     destinations: 'Destinations',
+    testimonials: 'Testimonials',
     contactUs: 'Contact Us',
     bookNow: 'Book Now',
     booking: 'Book',

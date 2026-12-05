@@ -22,6 +22,7 @@ const navLinks = [
   { href: '/airport-transfer', labelKey: 'nav.airportTransfer' },
   // Anchor ke section galeri foto destinasi di halaman utama.
   { href: '/#destinasi', labelKey: 'nav.destinations' },
+  { href: '/testimonials', labelKey: 'nav.testimonials' },
 ];
 
 /** Menu anchor (mis. /#destinasi) tidak punya segmen path, jadi tidak pernah "aktif". */

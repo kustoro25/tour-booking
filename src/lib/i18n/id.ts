@@ -25,6 +25,7 @@ const id = {
     carRental: 'Sewa Mobil',
     airportTransfer: 'Antar-Jemput Bandara',
     destinations: 'Destinasi',
+    testimonials: 'Testimoni',
     contactUs: 'Hubungi Kami',
     bookNow: 'Booking Sekarang',
     booking: 'Booking',
