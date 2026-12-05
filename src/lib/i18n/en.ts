@@ -1198,6 +1198,20 @@ const en: Dictionary = {
     successDesc: 'WhatsApp opened with your message pre-filled — just press send. If it did not open, use the button below.',
     reopen: 'Open WhatsApp again',
   },
+  testimonialForm: {
+    title: 'Write Your Testimonial',
+    desc: 'Share your experience with HAYBALI TRANS. Your testimonial will appear after admin approval.',
+    nameLabel: 'Name',
+    namePlaceholder: 'Your name (shown publicly)',
+    ratingLabel: 'Rating',
+    textLabel: 'Testimonial',
+    textPlaceholder: 'Minimum 10 characters — how satisfied were you with the service?',
+    submit: 'Submit Testimonial',
+    successTitle: 'Thank you! 🎉',
+    successDesc: 'Your testimonial has been submitted and will appear on the website after admin approval.',
+    writeAnother: 'Write another testimonial',
+    errorGeneric: 'Failed to submit the testimonial. Please try again.',
+  },
   meta: {
     home: 'HAYBALI TRANS - Car Rental & Bali Tours with Driver',
     homeDesc:

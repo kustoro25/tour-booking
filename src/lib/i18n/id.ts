@@ -1197,6 +1197,20 @@ const id = {
     successDesc: 'WhatsApp tadi terbuka dengan pesan yang sudah terisi otomatis — tinggal tekan kirim. Bila tidak terbuka, gunakan tombol di bawah.',
     reopen: 'Buka WhatsApp lagi',
   },
+  testimonialForm: {
+    title: 'Tulis Testimoni Anda',
+    desc: 'Ceritakan pengalaman Anda bersama HAYBALI TRANS. Testimoni akan tampil setelah disetujui admin.',
+    nameLabel: 'Nama',
+    namePlaceholder: 'Nama Anda (tampil publik)',
+    ratingLabel: 'Rating',
+    textLabel: 'Testimoni',
+    textPlaceholder: 'Minimal 10 karakter — seberapa puas Anda dengan layanannya?',
+    submit: 'Kirim Testimoni',
+    successTitle: 'Terima kasih! 🎉',
+    successDesc: 'Testimoni Anda sudah dikirim dan akan tampil di website setelah disetujui admin.',
+    writeAnother: 'Tulis testimoni lain',
+    errorGeneric: 'Gagal mengirim testimoni. Silakan coba lagi.',
+  },
   meta: {
     home: 'HAYBALI TRANS - Sewa Mobil & Tour Bali',
     homeDesc:

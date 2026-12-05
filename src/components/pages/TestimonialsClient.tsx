@@ -11,6 +11,7 @@ import StarRating from '@/components/ui/StarRating';
 import Button from '@/components/ui/Button';
 import Pagination from '@/components/ui/Pagination';
 import GalleryLightbox from '@/components/tours/GalleryLightbox';
+import TestimonialForm from '@/components/reviews/TestimonialForm';
 import { useI18n, useTranslatedMeta } from '@/lib/i18n/client';
 
 interface TestimonialReview {
@@ -18,7 +19,8 @@ interface TestimonialReview {
   reviewText: string;
   rating: number;
   customerName: string;
-  tourName: string;
+  // Testimoni publik (tanpa order) tidak punya tour — tampil tanpa baris tour.
+  tourName: string | null;
   createdAt: string;
   adminReply: string | null;
   photos: string;
@@ -161,7 +163,7 @@ export default function TestimonialsClient({
 
                   <div className="mt-4 pt-4 border-t border-ink-700">
                     <p className="font-semibold text-ivory text-sm">{review.customerName}</p>
-                    <p className="text-xs text-mist-dim">{review.tourName}</p>
+                    {review.tourName ? <p className="text-xs text-mist-dim">{review.tourName}</p> : null}
                     <p className="text-xs text-mist-dim mt-1">
                       {new Date(review.createdAt).toLocaleDateString(dateLocale)}
                     </p>
@@ -191,6 +193,11 @@ export default function TestimonialsClient({
           <p className="text-sm text-mist-dim mt-1">{t('testimonials.noReviewsDesc')}</p>
         </div>
       )}
+
+      {/* Form testimoni publik — siapa pun boleh menulis, admin yang moderasi */}
+      <div className="mt-12 max-w-2xl mx-auto">
+        <TestimonialForm />
+      </div>
 
       <div className="text-center mt-12">
         <Button href="/sewa-mobil" variant="primary" size="lg">

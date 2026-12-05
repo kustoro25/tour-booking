@@ -93,8 +93,9 @@ export default async function TestimonialsPage({ searchParams }: PageProps) {
     id: review.id,
     reviewText: review.reviewText,
     rating: review.rating,
-    customerName: review.order.customerName,
-    tourName: review.tour.name,
+    // Testimoni publik tidak punya order/tour — nama memakai customerName isian tamu.
+    customerName: review.order?.customerName ?? review.customerName ?? 'Tamu',
+    tourName: review.tour?.name ?? null,
     createdAt: review.createdAt.toISOString(),
     adminReply: review.adminReply,
     photos: review.photos,

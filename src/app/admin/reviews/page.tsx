@@ -15,8 +15,15 @@ interface Review {
   photos: string;
   adminReply: string | null;
   createdAt: string;
-  order: { customerName: string; invoiceNo: string };
-  tour: { name: string };
+  // order/tour null untuk testimoni publik (ditulis langsung di website).
+  order: { customerName: string; invoiceNo: string } | null;
+  tour: { name: string } | null;
+  customerName: string | null;
+}
+
+/** Nama pengulas: dari order (testimoni lama) atau isian tamu (testimoni publik). */
+function reviewerName(review: Review): string {
+  return review.order?.customerName ?? review.customerName ?? 'Tamu';
 }
 
 const PER_PAGE = 10;
@@ -264,9 +271,9 @@ export default function AdminReviewsPage() {
                     )}
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-                      <span>👤 {review.order.customerName}</span>
-                      <span>🏝️ {review.tour.name}</span>
-                      <span>🧾 {review.order.invoiceNo}</span>
+                      <span>👤 {reviewerName(review)}</span>
+                      {review.tour ? <span>🏝️ {review.tour.name}</span> : <span>🌐 Publik</span>}
+                      {review.order ? <span>🧾 {review.order.invoiceNo}</span> : null}
                       <span>📅 {new Date(review.createdAt).toLocaleDateString('id-ID')}</span>
                     </div>
                   </div>
@@ -355,7 +362,7 @@ export default function AdminReviewsPage() {
             </div>
             <h3 className="text-lg font-semibold text-gray-900 text-center mb-1">Hapus Review?</h3>
             <p className="text-sm text-gray-500 text-center mb-6">
-              Review dari &quot;{deleteTarget.order.customerName}&quot; akan dihapus permanen{parsePhotos(deleteTarget.photos).length > 0 ? ' beserta foto-fotonya' : ''}. Tindakan ini tidak dapat dibatalkan.
+              Review dari &quot;{reviewerName(deleteTarget)}&quot; akan dihapus permanen{parsePhotos(deleteTarget.photos).length > 0 ? ' beserta foto-fotonya' : ''}. Tindakan ini tidak dapat dibatalkan.
             </p>
             <div className="flex gap-3">
               <button onClick={() => setDeleteTarget(null)} className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors">Batal</button>

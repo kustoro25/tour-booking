@@ -1,5 +1,66 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { rateLimit } from '@/lib/rate-limit';
+
+// Testimoni publik (form di beranda & halaman Testimonials) — tanpa foto,
+// status PENDING sampai admin menyetujui. Rate limit lebih ketat daripada
+// link token karena endpoint ini terbuka untuk semua pengunjung.
+const PUBLIC_REVIEW_LIMIT = { maxRequests: 3, windowMs: 60 * 60 * 1000 };
+const MAX_REVIEW_TEXT_LENGTH = 1000;
+
+export async function POST(request: NextRequest) {
+  try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+      || request.headers.get('x-real-ip')
+      || 'unknown';
+    const { success: allowed, resetAt } = rateLimit(`review-public:${ip}`, PUBLIC_REVIEW_LIMIT);
+    if (!allowed) {
+      const retryAfter = Math.ceil((resetAt - Date.now()) / 1000);
+      return NextResponse.json(
+        { success: false, error: `Terlalu banyak kiriman. Coba lagi dalam ${retryAfter} detik.` },
+        { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+      );
+    }
+
+    const body = await request.json();
+    const { customerName, rating, reviewText } = body;
+
+    if (typeof customerName !== 'string' || customerName.trim().length < 2 || customerName.trim().length > 60) {
+      return NextResponse.json({ success: false, error: 'Nama wajib diisi (2-60 karakter)' }, { status: 400 });
+    }
+
+    if (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return NextResponse.json({ success: false, error: 'Rating harus angka bulat antara 1-5' }, { status: 400 });
+    }
+
+    if (typeof reviewText !== 'string' || reviewText.trim().length < 10) {
+      return NextResponse.json({ success: false, error: 'Testimoni minimal 10 karakter' }, { status: 400 });
+    }
+
+    if (reviewText.length > MAX_REVIEW_TEXT_LENGTH) {
+      return NextResponse.json({ success: false, error: `Testimoni maksimal ${MAX_REVIEW_TEXT_LENGTH} karakter` }, { status: 400 });
+    }
+
+    const review = await prisma.review.create({
+      data: {
+        customerName: customerName.trim(),
+        rating,
+        reviewText: reviewText.trim(),
+        photos: '[]',
+        status: 'PENDING', // Needs admin approval
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: 'Terima kasih! Testimoni Anda telah dikirim dan menunggu persetujuan admin.',
+      data: { id: review.id },
+    }, { status: 201 });
+  } catch (error) {
+    console.error('Submit public review error:', error);
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
+  }
+}
 
 export async function GET(request: NextRequest) {
   try {

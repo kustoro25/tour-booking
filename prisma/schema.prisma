@@ -141,19 +141,22 @@ model Invoice {
 }
 
 model Review {
-  id         String   @id @default(cuid())
-  orderId    String   @unique @map("order_id")
-  tourId     String   @map("tour_id")
-  rating     Int      // 1-5
-  reviewText String   @map("review_text")
-  photos     String   @default("[]") // JSON array
-  status     String   @default("PENDING") // PENDING, APPROVED, HIDDEN
-  adminReply String?  @map("admin_reply")
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  id           String   @id @default(cuid())
+  // Testimoni bisa berasal dari order selesai (via link token) ATAU ditulis
+  // publik langsung di website (orderId & tourId null, customerName diisi tamu).
+  orderId      String?  @unique @map("order_id")
+  tourId       String?  @map("tour_id")
+  customerName String?  @map("customer_name")
+  rating       Int      // 1-5
+  reviewText   String   @map("review_text")
+  photos       String   @default("[]") // JSON array
+  status       String   @default("PENDING") // PENDING, APPROVED, HIDDEN
+  adminReply   String?  @map("admin_reply")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  tour  Tour  @relation(fields: [tourId], references: [id])
+  order Order? @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  tour  Tour?  @relation(fields: [tourId], references: [id])
 
   @@map("reviews")
 }

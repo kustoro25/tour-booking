@@ -35,12 +35,13 @@ async function getLatestReviews() {
     include: { order: { select: { customerName: true } }, tour: { select: { name: true } } },
   });
   // Serialisasi ke bentuk polos agar aman dikirim ke komponen klien.
+  // Testimoni publik tidak punya order/tour — nama memakai customerName isian tamu.
   return reviews.map((review) => ({
     id: review.id,
     reviewText: review.reviewText,
     rating: review.rating,
-    customerName: review.order.customerName,
-    tourName: review.tour.name,
+    customerName: review.order?.customerName ?? review.customerName ?? 'Tamu',
+    tourName: review.tour?.name ?? null,
     adminReply: review.adminReply,
     photos: review.photos,
   }));

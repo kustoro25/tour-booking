@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
-import { sendEmail, reviewRequestTemplate, paymentConfirmationTemplate } from '@/lib/email';
+import { sendEmail, paymentConfirmationTemplate } from '@/lib/email';
 import { notifyCustomerPaymentReceived } from '@/lib/whatsapp';
 import { sendOrderTicketEmail } from '@/lib/eticket';
-import { generateReviewToken } from '@/lib/utils';
 import { getCompanyName } from '@/lib/settings';
 
 // Notifikasi pasca-response dijalankan via after() agar serverless tetap
@@ -153,50 +152,8 @@ export async function PUT(
       after(() => sendOrderTicketEmail(id).catch((err) => console.error('E-ticket email failed:', err)));
     }
 
-    // Auto-send review request when status changes to COMPLETED
-    if (newStatus === 'COMPLETED' && currentOrder.status !== 'COMPLETED' && !currentOrder.reviewSentAt) {
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-      const companyName = await getCompanyName();
-
-      // Order lama bisa saja punya reviewToken null — pastikan ada sebelum
-      // menyusun link agar customer tidak menerima link /review/null.
-      let reviewToken = currentOrder.reviewToken;
-      if (!reviewToken) {
-        reviewToken = generateReviewToken();
-        await prisma.order.update({
-          where: { id },
-          data: { reviewToken },
-        });
-      }
-
-      // Send review email (non-blocking, tetap jalan via after())
-      after(() =>
-        sendEmail({
-          to: currentOrder.customerEmail,
-          subject:
-            orderLocale === 'en'
-              ? `How Was Your Travel Experience with ${currentOrder.tour.name}?`
-              : `Bagaimana Pengalaman Perjalanan Anda dengan ${currentOrder.tour.name}?`,
-          html: reviewRequestTemplate({
-            customerName: currentOrder.customerName,
-            tourName: currentOrder.tour.name,
-            reviewUrl: `${siteUrl}/review/${reviewToken}`,
-            companyName,
-            lang: orderLocale,
-          }),
-        }).then(async (sent) => {
-          if (sent) {
-            // Mark that review email has been sent
-            await prisma.order.update({
-              where: { id },
-              data: { reviewSentAt: new Date() },
-            });
-          }
-        }).catch((err) => {
-          console.error('Failed to send review email:', err);
-        })
-      );
-    }
+    // Permintaan testimoni via email DITIADAPKAN — pengunjung kini menulis
+    // testimoni langsung lewat form publik di beranda & halaman /testimonials.
 
     return NextResponse.json({ success: true, data: booking });
   } catch (error: unknown) {

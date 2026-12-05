@@ -12,6 +12,7 @@ import Button from '@/components/ui/Button';
 import StarRating from '@/components/ui/StarRating';
 import DestinasiGallery from '@/components/tours/DestinasiGallery';
 import GalleryLightbox from '@/components/tours/GalleryLightbox';
+import TestimonialForm from '@/components/reviews/TestimonialForm';
 import { HAYBALI_BRAND, FLEET, waLink } from '@/lib/haybali';
 import { useI18n, useTranslatedMeta } from '@/lib/i18n/client';
 
@@ -20,7 +21,8 @@ interface HomeReview {
   reviewText: string;
   rating: number;
   customerName: string;
-  tourName: string;
+  // Testimoni publik (tanpa order) tidak punya tour — tampil tanpa baris tour.
+  tourName: string | null;
   adminReply: string | null;
   photos: string;
 }
@@ -302,8 +304,7 @@ export default function HomeClient({ reviews, waNumber }: HomeClientProps) {
       </section>
 
       {/* ================= TESTIMONI ================= */}
-      {reviews.length > 0 && (
-        <section className="py-16 sm:py-20 bg-ink-900">
+      <section className="py-16 sm:py-20 bg-ink-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
             <div className="text-center mb-12">
               <span className="inline-block text-gold-300 text-sm font-semibold tracking-wide uppercase mb-2">{t('home.testimonials.eyebrow')}</span>
@@ -312,6 +313,7 @@ export default function HomeClient({ reviews, waNumber }: HomeClientProps) {
                 {t('home.testimonials.desc')}
               </p>
             </div>
+            {reviews.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {reviews.map((review) => {
                 const photos = parsePhotos(review.photos);
@@ -352,7 +354,7 @@ export default function HomeClient({ reviews, waNumber }: HomeClientProps) {
 
                     <div className="mt-4 pt-4 border-t border-ink-700">
                       <p className="font-semibold text-ivory text-sm">{review.customerName}</p>
-                      <p className="text-xs text-mist-dim">{review.tourName}</p>
+                      {review.tourName ? <p className="text-xs text-mist-dim">{review.tourName}</p> : null}
                     </div>
 
                     {review.adminReply ? (
@@ -365,6 +367,10 @@ export default function HomeClient({ reviews, waNumber }: HomeClientProps) {
                 );
               })}
             </div>
+            )}
+            <div className="mt-10 max-w-2xl mx-auto">
+              <TestimonialForm />
+            </div>
             <div className="text-center mt-10">
               <Button href="/testimonials" variant="outline">
                 {t('home.testimonials.viewAll')}
@@ -372,7 +378,6 @@ export default function HomeClient({ reviews, waNumber }: HomeClientProps) {
             </div>
           </div>
         </section>
-      )}
 
       {/* ================= FAQ ================= */}
       <section className="py-16 sm:py-20 bg-ink-950">
