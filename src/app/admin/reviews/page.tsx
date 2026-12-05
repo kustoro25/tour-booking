@@ -381,13 +381,12 @@ export default function AdminReviewsPage() {
           </div>
         </div>
       )}
-      {/* Lightbox foto review — gambar saja tanpa membuka URL */}
+      {/* Lightbox media review — dibuka internal seperti galeri destinasi */}
       <GalleryLightbox
         images={photoLightboxImages}
         initialIndex={photoLightboxIndex ?? 0}
         isOpen={photoLightboxIndex !== null}
         onClose={() => setPhotoLightboxIndex(null)}
-        disableContextMenu
       />
     </div>
   );

@@ -228,7 +228,6 @@ export default function TestimonialsClient({
         initialIndex={lightboxIndex ?? 0}
         isOpen={lightboxIndex !== null}
         onClose={() => setLightboxIndex(null)}
-        disableContextMenu
       />
     </div>
   );

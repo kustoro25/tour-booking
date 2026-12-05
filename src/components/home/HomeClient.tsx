@@ -477,7 +477,6 @@ export default function HomeClient({ reviews, waNumber }: HomeClientProps) {
         initialIndex={lightboxIndex ?? 0}
         isOpen={lightboxIndex !== null}
         onClose={() => setLightboxIndex(null)}
-        disableContextMenu
       />
     </>
   );
