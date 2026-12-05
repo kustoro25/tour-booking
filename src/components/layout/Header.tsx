@@ -19,6 +19,7 @@ function BrandIcon({ icon, className }: { icon?: string; className?: string }) {
 const navLinks = [
   { href: '/', labelKey: 'nav.home' },
   { href: '/sewa-mobil', labelKey: 'nav.carRental' },
+  { href: '/airport-transfer', labelKey: 'nav.airportTransfer' },
   // Anchor ke section galeri foto destinasi di halaman utama.
   { href: '/#destinasi', labelKey: 'nav.destinations' },
 ];
