@@ -107,13 +107,12 @@ export async function POST(request: NextRequest) {
     let forcedAdults: number | null = null; // jumlah peserta final untuk kategori khusus
 
     if (tour.category === 'CAR_RENTAL') {
-      // Zona penjemputan & area tujuan diketik manual oleh tamu.
+      // Zona penjemputan diketik manual oleh tamu; area tujuan tidak ditanyakan lagi.
       const pickupZoneText = String(pickupArea || '').trim();
-      const destinationText = String(dropoffArea || '').trim();
       const pickupTimeText = String(pickupTime || '').trim();
-      if (pickupZoneText.length < 3 || destinationText.length < 3 || !pickupTimeText) {
+      if (pickupZoneText.length < 3 || !pickupTimeText) {
         return NextResponse.json(
-          { success: false, error: 'Zona penjemputan, jam penjemputan, dan area tujuan wajib diisi' },
+          { success: false, error: 'Zona penjemputan dan jam penjemputan wajib diisi' },
           { status: 400 }
         );
       }
@@ -145,7 +144,6 @@ export async function POST(request: NextRequest) {
       orderExtras = {
         durationLabel: `${rentalDuration} Jam`,
         basePrice: quote.base,
-        destinationArea: destinationText,
         latePickupFee: quote.latePickupFee,
       };
       forcedAdults = 1;

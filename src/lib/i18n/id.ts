@@ -366,7 +366,7 @@ const id = {
       standardTitle: 'Area standar (tanpa biaya tambahan)',
       freeZonesTitle: 'Zona penjemputan gratis',
       freeZonesNote: 'Di luar zona di atas, silakan hubungi kami untuk ketersediaan dan harga.',
-      remoteNote: 'Biaya area terpencil di atas bersifat informasi dan tidak dihitung otomatis saat booking — cukup tuliskan area tujuan Anda pada langkah isi data, lalu admin akan mengonfirmasi nominalnya via WhatsApp.',
+      remoteNote: 'Biaya area terpencil di atas bersifat informasi dan tidak dihitung otomatis saat booking — cukup tuliskan area tujuan Anda pada kolom Catatan Khusus, lalu admin akan mengonfirmasi nominalnya via WhatsApp.',
       otherEyebrow: 'Pilihan Lain',
       otherTitle: 'Armada Lainnya',
       viewDetail: 'Lihat detail →',
@@ -906,7 +906,7 @@ const id = {
       },
       {
         q: 'Apakah ada biaya tambahan untuk area tertentu?',
-        a: 'Ada. Setiap armada memiliki area standar layanan, sedangkan area di luar standar dikenakan biaya tambahan sesuai tabel remote area yang tercantum di halaman Sewa Mobil dan halaman detail armada. Biaya tersebut tidak dihitung otomatis saat booking — tuliskan area tujuan Anda pada langkah isi data, lalu admin mengonfirmasi nominalnya via WhatsApp.',
+        a: 'Ada. Setiap armada memiliki area standar layanan, sedangkan area di luar standar dikenakan biaya tambahan sesuai tabel remote area yang tercantum di halaman Sewa Mobil dan halaman detail armada. Biaya tersebut tidak dihitung otomatis saat booking — tuliskan area tujuan Anda pada kolom Catatan Khusus, lalu admin mengonfirmasi nominalnya via WhatsApp.',
       },
       {
         q: 'Bagaimana kebijakan jam kerja pengemudi?',

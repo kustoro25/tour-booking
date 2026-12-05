@@ -129,7 +129,6 @@ function BookingPage() {
   const [pickupPeriod, setPickupPeriod] = useState<'AM' | 'PM'>('AM'); // dropdown AM/PM
   const [pickupSegment, setPickupSegment] = useState<'hour' | 'minute'>('hour'); // bagian yang disorot kursor
   const [pickupZone, setPickupZone] = useState('');
-  const [destinationArea, setDestinationArea] = useState(''); // area tujuan (diketik manual, biaya info saja)
   const [rentalDuration, setRentalDuration] = useState<'6' | '12'>('12'); // durasi sewa mobil
   const [direction, setDirection] = useState<Direction>(queryDir === 'DROP' ? 'DROP' : 'PICKUP');
   const [transferArea, setTransferArea] = useState(validQueryArea);
@@ -348,7 +347,6 @@ function BookingPage() {
     if (tour && formData.adults + formData.children < tour.minPax) errs.adults = t('booking.errors.minPax', { min: tour.minPax });
     if (isCarRental) {
       if (pickupZone.trim().length < 3) errs.pickupZone = t('booking.errors.pickupZoneRequired');
-      if (destinationArea.trim().length < 3) errs.destinationArea = t('booking.errors.destinationAreaRequired');
     }
     return errs;
   };
@@ -402,7 +400,6 @@ function BookingPage() {
           // Layanan khusus HAYBALI TRANS
           pickupTime: isCarRental ? pickupTime : undefined,
           pickupArea: isCarRental ? pickupZone : undefined,
-          dropoffArea: isCarRental ? destinationArea : undefined,
           duration: isCarRental ? rentalDuration : undefined,
           transferArea: isTransfer ? transferArea : undefined,
           direction: isTransfer ? direction : undefined,
@@ -491,7 +488,6 @@ function BookingPage() {
       extraLines.push(t('booking.wa.duration', { n: rentalDuration }));
       if (pickupTime) extraLines.push(t('booking.wa.pickupTime', { time: formatTime12h(pickupTime) }));
       if (pickupZone) extraLines.push(t('booking.wa.pickupZone', { zone: pickupZone }));
-      if (destinationArea) extraLines.push(t('booking.wa.destinationArea', { area: destinationArea }));
     }
     if (isTransfer) {
       extraLines.push(
@@ -1009,32 +1005,19 @@ function BookingPage() {
               </div>
             </div>
 
-            {/* Sewa mobil: zona penjemputan & area tujuan diketik manual */}
+            {/* Sewa mobil: zona penjemputan diketik manual (area tujuan tidak ditanyakan lagi) */}
             {isCarRental && (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-mist mb-1">{t('booking.pickupZoneLabel')}</label>
-                    <input
-                      type="text"
-                      value={pickupZone}
-                      onChange={(e) => { setPickupZone(e.target.value); clearError('pickupZone'); }}
-                      placeholder={t('booking.pickupZonePlaceholder')}
-                      className="w-full h-11 px-4 border border-ink-600 rounded-xl focus:ring-2 focus:ring-gold-400 focus:border-gold-400 bg-ink-900"
-                    />
-                    {errors.pickupZone && <p className="text-red-500 text-sm mt-1">{errors.pickupZone}</p>}
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-mist mb-1">{t('booking.destinationAreaLabel')}</label>
-                    <input
-                      type="text"
-                      value={destinationArea}
-                      onChange={(e) => { setDestinationArea(e.target.value); clearError('destinationArea'); }}
-                      placeholder={t('booking.destinationAreaPlaceholder')}
-                      className="w-full h-11 px-4 border border-ink-600 rounded-xl focus:ring-2 focus:ring-gold-400 focus:border-gold-400 bg-ink-900"
-                    />
-                    {errors.destinationArea && <p className="text-red-500 text-sm mt-1">{errors.destinationArea}</p>}
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-mist mb-1">{t('booking.pickupZoneLabel')}</label>
+                  <input
+                    type="text"
+                    value={pickupZone}
+                    onChange={(e) => { setPickupZone(e.target.value); clearError('pickupZone'); }}
+                    placeholder={t('booking.pickupZonePlaceholder')}
+                    className="w-full h-11 px-4 border border-ink-600 rounded-xl focus:ring-2 focus:ring-gold-400 focus:border-gold-400 bg-ink-900"
+                  />
+                  {errors.pickupZone && <p className="text-red-500 text-sm mt-1">{errors.pickupZone}</p>}
                 </div>
 
                 {/* Info biaya area tambahan — tidak dihitung otomatis ke total */}
@@ -1341,12 +1324,6 @@ function BookingPage() {
                   <span className="text-sm text-mist-dim">{t('booking.pickupZoneSummary')}</span>
                   <p className="font-medium">{pickupZone}</p>
                 </div>
-              </div>
-            )}
-            {isCarRental && destinationArea && (
-              <div>
-                <span className="text-sm text-mist-dim">{t('booking.destinationAreaSummary')}</span>
-                <p className="font-medium">{destinationArea}</p>
               </div>
             )}
             {isTransfer && (

@@ -366,7 +366,7 @@ const en: Dictionary = {
       standardTitle: 'Standard areas (no additional fee)',
       freeZonesTitle: 'Free pick-up zones',
       freeZonesNote: 'Outside the zones above, please contact us for availability and pricing.',
-      remoteNote: 'The remote area fees above are informational and are not calculated automatically at booking — simply write your destination area in the details step, and admin will confirm the amount via WhatsApp.',
+      remoteNote: 'The remote area fees above are informational and are not calculated automatically at booking — simply write your destination area in the Special Notes field, and admin will confirm the amount via WhatsApp.',
       otherEyebrow: 'Other Options',
       otherTitle: 'Other Fleet',
       viewDetail: 'View details →',
@@ -907,7 +907,7 @@ const en: Dictionary = {
       },
       {
         q: 'Are there extra fees for certain areas?',
-        a: 'Yes. Each vehicle has a standard service area, while areas outside the standard are subject to extra fees according to the remote area table on the Car Rental page and the vehicle detail page. These fees are not calculated automatically during booking — write your destination area in the data entry step and the admin will confirm the amount via WhatsApp.',
+        a: 'Yes. Each vehicle has a standard service area, while areas outside the standard are subject to extra fees according to the remote area table on the Car Rental page and the vehicle detail page. These fees are not calculated automatically during booking — write your destination area in the Special Notes field and the admin will confirm the amount via WhatsApp.',
       },
       {
         q: 'What are the driver working hours policy?',
