@@ -1134,6 +1134,7 @@ const id = {
       close: 'Tutup galeri',
       prev: 'Foto sebelumnya',
       next: 'Foto berikutnya',
+      loadError: 'Media gagal dimuat. Coba lagi nanti.',
     },
     heroSearch: {
       placeholder: 'Cari destinasi...',

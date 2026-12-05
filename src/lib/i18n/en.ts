@@ -1135,6 +1135,7 @@ const en: Dictionary = {
       close: 'Close gallery',
       prev: 'Previous photo',
       next: 'Next photo',
+      loadError: 'Failed to load media. Please try again later.',
     },
     heroSearch: {
       placeholder: 'Search destinations...',

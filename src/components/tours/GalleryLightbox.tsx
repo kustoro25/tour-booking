@@ -23,7 +23,9 @@ export default function GalleryLightbox({
   const { t } = useI18n();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [loaded, setLoaded] = useState(false);
+  const [mediaError, setMediaError] = useState(false);
   const thumbnailsRef = useRef<HTMLDivElement>(null);
+  const mediaRef = useRef<HTMLImageElement | HTMLVideoElement | null>(null);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
 
@@ -35,8 +37,24 @@ export default function GalleryLightbox({
     if (isOpen) {
       setCurrentIndex(initialIndex);
       setLoaded(false);
+      setMediaError(false);
     }
   }
+
+  // Penenang hati (belt & suspenders): gambar yang sudah ada di cache browser
+  // belum tentu memicu onLoad di beberapa mobile browser — cek properti
+  // `complete` lewat ref, dan hentikan spinner lewat timeout bila event tidak
+  // pernah datang (mis. video yang metadatanya tertahan kebijakan data saver).
+  useEffect(() => {
+    if (!isOpen) return;
+    setMediaError(false);
+    const el = mediaRef.current as HTMLImageElement | null;
+    if (el && typeof el.complete === 'boolean' && el.complete && el.naturalWidth > 0) {
+      setLoaded(true);
+    }
+    const timer = setTimeout(() => setLoaded(true), 10000);
+    return () => clearTimeout(timer);
+  }, [isOpen, currentIndex]);
 
   // Kunci scroll halaman saat lightbox terbuka (sinkronisasi dengan DOM eksternal)
   useEffect(() => {
@@ -51,6 +69,7 @@ export default function GalleryLightbox({
   const goTo = useCallback(
     (index: number) => {
       setLoaded(false);
+      setMediaError(false);
       setCurrentIndex((index + images.length) % images.length);
     },
     [images.length],
@@ -130,10 +149,18 @@ export default function GalleryLightbox({
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Loading indicator */}
-        {!loaded && (
-          <div className="absolute inset-0 flex items-center justify-center z-10">
+        {/* Loading indicator — overlay saja, tidak menghalangi interaksi media */}
+        {!loaded && !mediaError && (
+          <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
             <div className="w-10 h-10 border-[3px] border-white/20 border-t-white rounded-full animate-spin" />
+          </div>
+        )}
+
+        {/* Fallback bila media gagal dimuat — jangan biarkan spinner selamanya */}
+        {mediaError && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center z-10 gap-2 px-6 text-center">
+            <span className="text-3xl">🖼️</span>
+            <p className="text-white/70 text-sm">{t('ui.gallery.loadError')}</p>
           </div>
         )}
 
@@ -151,17 +178,21 @@ export default function GalleryLightbox({
         )}
 
         {/* Media saat ini — video dimainkan internal (tanpa tombol download /
-            klik-kanan buka URL), gambar biasa tetap pakai img. */}
+            klik-kanan buka URL). Video SELALU tampil sejak awal (player +
+            tombol play bisa dipakai walau metadata masih unduh) — di HP event
+            metadata sering telat/tidak terpenuhi, dulu bikin spinner selamanya. */}
         {isVideoUrl(images[currentIndex].url) ? (
           <video
             key={images[currentIndex].url}
+            ref={(el) => { mediaRef.current = el; }}
             src={images[currentIndex].url}
             aria-label={images[currentIndex].alt}
             controls
             playsInline
             onLoadedMetadata={() => setLoaded(true)}
-            onError={() => setLoaded(true)}
-            className={`max-w-full max-h-full object-contain rounded-lg transition-opacity duration-300 bg-black ${loaded ? 'opacity-100' : 'opacity-0'}`}
+            onCanPlay={() => setLoaded(true)}
+            onError={() => { setLoaded(true); setMediaError(true); }}
+            className={`max-w-full max-h-full object-contain rounded-lg bg-black ${mediaError ? 'opacity-0' : 'opacity-100'}`}
             controlsList="nodownload"
             disablePictureInPicture
             draggable={false}
@@ -170,10 +201,13 @@ export default function GalleryLightbox({
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            key={images[currentIndex].url}
+            ref={(el) => { mediaRef.current = el; }}
             src={images[currentIndex].url}
             alt={images[currentIndex].alt}
             onLoad={() => setLoaded(true)}
-            className={`max-w-full max-h-full object-contain rounded-lg transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+            onError={() => { setLoaded(true); setMediaError(true); }}
+            className={`max-w-full max-h-full object-contain rounded-lg transition-opacity duration-300 ${loaded && !mediaError ? 'opacity-100' : 'opacity-0'}`}
             draggable={false}
             onContextMenu={disableContextMenu ? (e) => e.preventDefault() : undefined}
           />
