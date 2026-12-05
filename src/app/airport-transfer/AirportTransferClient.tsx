@@ -104,17 +104,19 @@ export default function AirportTransferClient({ waNumber }: { waNumber: string }
   return (
     <div>
       {/* ============ Hero ============ */}
-      <section className="relative overflow-hidden border-b border-gold-500/10">
+      {/* Samakan dengan beranda: banner tampil utuh (tanpa crop) dan responsif
+          mengikuti lebar layar, teks + CTA berada di bawah banner. */}
+      <section className="relative overflow-hidden border-b border-gold-500/20 bg-ink-950">
         <Image
           src="/images/haybali/hero-banner-v2.jpg"
-          alt=""
-          fill
+          alt="HAYBALI TRANS – Airport Transfer Bali"
+          width={1280}
+          height={512}
           priority
           sizes="100vw"
-          className="object-cover opacity-25"
+          className="block w-full h-auto"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink-950/70 via-ink-950/80 to-ink-950" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
           <span className="inline-block text-gold-300 text-sm font-semibold tracking-wide uppercase mb-3">
             {t('airportTransfer.label')}
           </span>
@@ -132,6 +134,7 @@ export default function AirportTransferClient({ waNumber }: { waNumber: string }
               rel="noopener noreferrer"
               variant="outline"
               size="lg"
+              className="!border-gold-400/60 !text-gold-200 hover:!bg-gold-400/10"
             >
               {t('airportTransfer.heroWaCta')}
             </Button>
